@@ -1,34 +1,28 @@
-const express = require('express');
-const cors = require('cors');
-const helmet = require('helmet');
-const cookieParser = require('cookie-parser');
-require('dotenv').config();
+// File trung tâm Express - khai báo middleware và route (TỰ TẠO)
+const express = require('express'); // CÓ SẴN - thư viện Express
+const helmet = require('helmet'); // CÓ SẴN - bảo mật HTTP headers
+const cors = require('cors'); // CÓ SẴN - cho phép frontend gọi API
+const cookieParser = require('cookie-parser'); // CÓ SẴN - đọc cookie từ request
 
-const db = require('./models');
+const app = express(); // CÓ SẴN - tạo ứng dụng Express
 
-const app = express();
-const PORT = process.env.PORT || 5000;
+// --- Middleware ---
+app.use(helmet()); // Tự động thêm headers bảo mật
+app.use(cors({
+  origin: 'http://localhost:3000', // Chỉ cho frontend Next.js gọi
+  credentials: true, // Cho phép gửi cookie kèm request
+}));
+app.use(express.json()); // Đọc body JSON từ request
+app.use(cookieParser()); // Đọc cookie từ request
 
-app.use(helmet());
-app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-app.use(cookieParser());
+const authRoutes = require('./routes/authRoutes'); // TỰ TẠO
 
+// --- Routes ---
+app.use('/api/auth', authRoutes);
+
+// --- Route tạm để test ---
 app.get('/', (req, res) => {
-  res.json({ message: 'Real Estate API is running' });
+  res.json({ message: 'API Sàn giao dịch bất động sản đang chạy' });
 });
-
-db.sequelize.authenticate()
-  .then(() => {
-    console.log('Ket noi MySQL thanh cong');
-    app.listen(PORT, () => {
-      console.log(`Server dang chay tai http://localhost:${PORT}`);
-    });
-  })
-  .catch((err) => {
-    console.error('Khong the ket noi database:', err.message);
-    process.exit(1);
-  });
 
 module.exports = app;

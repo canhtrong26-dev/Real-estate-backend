@@ -1,38 +1,23 @@
-// Kiểm tra toàn bộ models và bảng mới
+// Điểm khởi chạy ứng dụng - kết nối DB rồi bật server (TỰ TẠO)
 require('dotenv').config();
 
-const db = require('./src/models');
+const app = require('./src/app'); // TỰ TẠO - file Express vừa viết
+const db = require('./src/models'); // TỰ TẠO - kết nối DB + models
 
-async function kiemTraToanBo() {
+const PORT = process.env.PORT || 5000;
+
+async function khoiDong() {
   try {
     await db.sequelize.authenticate();
-    console.log('Kết nối MySQL thành công\n');
+    console.log('Kết nối MySQL thành công');
 
-    const danhSachModel = [
-      'Province', 'District', 'Ward', 'Street', 'Project', 'Investor',
-      'ConstructionContractor', 'DesignUnit', 'Utility', 'RegionLink',
-      'MasterLayout', 'AddressMap', 'Realestate', 'Customer', 'Employee',
-      'Location', 'Subscription',
-      'User', 'RealestateImage', 'Favorite', 'ContactRequest',
-    ];
-
-    for (const tenModel of danhSachModel) {
-      const soDong = await db[tenModel].count();
-      console.log(tenModel.padEnd(25), soDong);
-    }
-
-    // Kiểm tra cột mới trong realestate
-    const tinDang = await db.Realestate.findOne();
-    console.log('\nKiểm tra cột mới trong realestate:');
-    console.log('status:', tinDang.status);
-    console.log('user_id:', tinDang.user_id);
-    console.log('title_unsigned:', tinDang.title_unsigned);
-
-    console.log('\n--- Tất cả OK! ---');
+    app.listen(PORT, () => {
+      console.log(`Server đang chạy tại http://localhost:${PORT}`);
+    });
   } catch (error) {
-    console.error('Lỗi:', error.message);
+    console.error('Không khởi động được server:', error.message);
     process.exit(1);
   }
 }
 
-kiemTraToanBo();
+khoiDong();

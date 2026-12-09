@@ -20,6 +20,7 @@ const realestateRoutes = require('./routes/realestateRoutes');
 const favoriteRoutes = require('./routes/favoriteRoutes');
 const contactRoutes = require('./routes/contactRoutes');
 const imageRoutes = require('./routes/imageRoutes');
+const userRoutes = require('./routes/userRoutes');
 
 
 // --- Routes ---
@@ -28,6 +29,8 @@ app.use('/api/realestate', realestateRoutes);
 app.use('/api/favorite', favoriteRoutes);
 app.use('/api/contact', contactRoutes);
 app.use('/api/images', imageRoutes);
+app.use('/api/user', userRoutes);
+
 
 
 module.exports = app; 

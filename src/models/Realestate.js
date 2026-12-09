@@ -176,7 +176,7 @@ const Realestate = sequelize.define(
       type: DataTypes.DOUBLE, // Kinh độ
     },
     status: {
-      type: DataTypes.ENUM('pending', 'approved', 'rejected'), // Trạng thái: chờ duyệt / đã duyệt / từ chối
+      type: DataTypes.ENUM('pending', 'approved', 'rejected', 'deleted'), // Trạng thái: chờ duyệt / đã duyệt / từ chối
       allowNull: false,
       defaultValue: 'approved',
     },

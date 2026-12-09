@@ -16,13 +16,14 @@ app.use(express.json()); // Đọc body JSON từ request
 app.use(cookieParser()); // Đọc cookie từ request
 
 const authRoutes = require('./routes/authRoutes'); // TỰ TẠO
+const realestateRoutes = require('./routes/realestateRoutes');
+
 
 // --- Routes ---
 app.use('/api/auth', authRoutes);
+app.use('/api/realestate', realestateRoutes);
 
-// --- Route tạm để test ---
-app.get('/', (req, res) => {
-  res.json({ message: 'API Sàn giao dịch bất động sản đang chạy' });
-});
 
-module.exports = app;
+
+
+module.exports = app; 

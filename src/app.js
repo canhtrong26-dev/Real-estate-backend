@@ -17,12 +17,14 @@ app.use(cookieParser()); // Đọc cookie từ request
 
 const authRoutes = require('./routes/authRoutes'); // TỰ TẠO
 const realestateRoutes = require('./routes/realestateRoutes');
-
+const favoriteRoutes = require('./routes/favoriteRoutes');
+const contactRequest = require('./routes/contactRequest')
 
 // --- Routes ---
 app.use('/api/auth', authRoutes);
 app.use('/api/realestate', realestateRoutes);
-
+app.use('/api/favorite', favoriteRoutes);
+app.use('/api/contact', contactRequest);
 
 
 

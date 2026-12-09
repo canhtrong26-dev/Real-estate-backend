@@ -29,10 +29,10 @@ const userRoutes = require('./routes/userRoutes');
 // --- Routes ---
 app.use('/api/auth', authRoutes);
 app.use('/api/realestate', realestateRoutes);
-app.use('/api/favorite', favoriteRoutes);
-app.use('/api/contact', contactRoutes);
+app.use('/api/favorites', favoriteRoutes);
+app.use('/api/contacts', contactRoutes);
 app.use('/api/images', imageRoutes);
-app.use('/api/user', userRoutes);
+app.use('/api/users', userRoutes);
 
 
 

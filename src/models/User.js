@@ -53,6 +53,10 @@ const User = sequelize.define('User', {
     allowNull: false,
     defaultValue: DataTypes.NOW,
   },
+  refresh_token: {
+    type: DataTypes.TEXT, // Refresh token hiện tại - dùng để xác thực và đăng xuất
+    allowNull: true,
+  },
 }, {
   tableName: 'users', // Tên bảng trong MySQL
   timestamps: false, // Tắt tự động thêm createdAt/updatedAt vì đã khai báo thủ công

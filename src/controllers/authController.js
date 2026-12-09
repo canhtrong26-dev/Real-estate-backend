@@ -77,6 +77,9 @@ const dangNhap = async (req, res) => {
       { expiresIn: process.env.JWT_REFRESH_EXPIRES_IN }
     );
 
+    // Lưu refresh token vào DB
+    await user.update({ refresh_token: refreshToken });
+
     // Gửi refresh token qua cookie httpOnly
     res.cookie('refreshToken', refreshToken, {
       httpOnly: true,
@@ -102,4 +105,49 @@ const dangNhap = async (req, res) => {
   }
 };
 
-module.exports = { dangKy, dangNhap };
+// --- LÀM MỚI TOKEN ---
+const lamMoiToken = async (req, res) => {
+  try {
+    const token = req.cookies.refreshToken; // CÓ SẴN - lấy cookie từ request
+
+    if (!token) {
+      return res.status(401).json({ message: 'Không tìm thấy refresh token' });
+    }
+
+    // Xác thực refresh token
+    const decoded = jwt.verify(token, process.env.JWT_REFRESH_SECRET);
+
+    const user = await User.findByPk(decoded.id);
+    if (!user || !user.is_active || user.refresh_token !== token) {
+      return res.status(403).json({ message: 'Token không hợp lệ' });
+    }
+
+    // Tạo access token mới
+    const accessToken = jwt.sign(
+      { id: user.id, role: user.role },
+      process.env.JWT_SECRET,
+      { expiresIn: process.env.JWT_EXPIRES_IN }
+    );
+
+    res.json({ accessToken });
+  } catch (error) {
+    return res.status(401).json({ message: 'Refresh token không hợp lệ hoặc hết hạn' });
+  }
+};
+
+const dangXuat = async (req, res) => {
+  try {
+    // Xoá refresh token trong DB
+    await User.update(
+      { refresh_token: null },
+      { where: { id: req.user.id } }
+    );
+
+    res.clearCookie('refreshToken');
+    res.json({ message: 'Đăng xuất thành công' });
+  } catch (error) {
+    console.error('Lỗi đăng xuất:', error.message);
+    res.status(500).json({ message: 'Lỗi server' });
+  }
+};
+module.exports = { dangKy, dangNhap, lamMoiToken, dangXuat };

@@ -3,6 +3,7 @@ const express = require('express');
 const router = express.Router();
 const { dangKy, dangNhap, lamMoiToken, dangXuat } = require('../controllers/authController');
 const { xacThucToken } = require('../middlewares/authMiddleware');
+const { loginLimiter } = require('../middlewares/rateLimiter');
 
 /**
  * @swagger
@@ -56,7 +57,7 @@ router.post('/register', dangKy);
  *       200:
  *         description: Đăng nhập thành công, trả về accessToken
  */
-router.post('/login', dangNhap);
+router.post('/login', loginLimiter, dangNhap);  //đăng nhập với giới hạn số lần 
 
 /**
  * @swagger

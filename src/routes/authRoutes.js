@@ -1,14 +1,87 @@
-// Route đăng ký và đăng nhập (TỰ TẠO)
-const express = require('express'); // CÓ SẴN
-const router = express.Router(); // CÓ SẴN - tạo bộ định tuyến
-
-
+// Routes xác thực tài khoản (TỰ TẠO)
+const express = require('express');
+const router = express.Router();
 const { dangKy, dangNhap, lamMoiToken, dangXuat } = require('../controllers/authController');
 const { xacThucToken } = require('../middlewares/authMiddleware');
 
-router.post('/register', dangKy); //đăng ký
-router.post('/login', dangNhap); //đăng nhập
+/**
+ * @swagger
+ * /api/auth/register:
+ *   post:
+ *     summary: Đăng ký tài khoản
+ *     tags: [Auth]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [name, email, password]
+ *             properties:
+ *               name:
+ *                 type: string
+ *               email:
+ *                 type: string
+ *               password:
+ *                 type: string
+ *               phone:
+ *                 type: string
+ *     responses:
+ *       201:
+ *         description: Đăng ký thành công
+ *       400:
+ *         description: Email đã tồn tại
+ */
+router.post('/register', dangKy);
 
-router.post('/refresh', lamMoiToken);  // làm mới token
-router.post('/logout', xacThucToken, dangXuat); //đăng xuất(cần đăng nhập)
+/**
+ * @swagger
+ * /api/auth/login:
+ *   post:
+ *     summary: Đăng nhập
+ *     tags: [Auth]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [email, password]
+ *             properties:
+ *               email:
+ *                 type: string
+ *               password:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Đăng nhập thành công, trả về accessToken
+ */
+router.post('/login', dangNhap);
+
+/**
+ * @swagger
+ * /api/auth/refresh:
+ *   post:
+ *     summary: Làm mới access token
+ *     tags: [Auth]
+ *     responses:
+ *       200:
+ *         description: Trả về accessToken mới
+ */
+router.post('/refresh', lamMoiToken);
+
+/**
+ * @swagger
+ * /api/auth/logout:
+ *   post:
+ *     summary: Đăng xuất
+ *     tags: [Auth]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Đăng xuất thành công
+ */
+router.post('/logout', xacThucToken, dangXuat);
+
 module.exports = router;

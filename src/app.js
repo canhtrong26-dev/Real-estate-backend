@@ -3,7 +3,8 @@ const express = require('express'); // CÓ SẴN - thư viện Express
 const helmet = require('helmet'); // CÓ SẴN - bảo mật HTTP headers
 const cors = require('cors'); // CÓ SẴN - cho phép frontend gọi API
 const cookieParser = require('cookie-parser'); // CÓ SẴN - đọc cookie từ request
-
+const swaggerUi = require('swagger-ui-express');
+const swaggerSpec = require('./config/swagger');
 const app = express(); // CÓ SẴN - tạo ứng dụng Express
 
 // --- Middleware ---
@@ -14,6 +15,8 @@ app.use(cors({
 }));
 app.use(express.json()); // Đọc body JSON từ request
 app.use(cookieParser()); // Đọc cookie từ request
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+
 
 const authRoutes = require('./routes/authRoutes'); // TỰ TẠO
 const realestateRoutes = require('./routes/realestateRoutes');

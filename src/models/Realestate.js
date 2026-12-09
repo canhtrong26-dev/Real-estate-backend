@@ -175,6 +175,23 @@ const Realestate = sequelize.define(
     _lng: {
       type: DataTypes.DOUBLE, // Kinh độ
     },
+    status: {
+      type: DataTypes.ENUM('pending', 'approved', 'rejected'), // Trạng thái: chờ duyệt / đã duyệt / từ chối
+      allowNull: false,
+      defaultValue: 'approved',
+    },
+    reject_reason: {
+      type: DataTypes.TEXT, // Lý do từ chối tin
+      allowNull: true,
+    },
+    user_id: {
+      type: DataTypes.INTEGER, // Mã tài khoản đăng tin (bảng users)
+      allowNull: true,
+    },
+    title_unsigned: {
+      type: DataTypes.STRING(2000), // Tiêu đề không dấu dùng cho tìm kiếm
+      allowNull: true,
+    },
   },
   {
     tableName: 'realestate',

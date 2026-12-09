@@ -1,32 +1,19 @@
-// Điểm khởi chạy ứng dụng
+// Kiểm tra toàn bộ models và bảng mới
 require('dotenv').config();
 
 const db = require('./src/models');
 
-// Hàm kiểm tra kết nối và đếm số dòng của toàn bộ bảng
 async function kiemTraToanBo() {
   try {
     await db.sequelize.authenticate();
     console.log('Kết nối MySQL thành công\n');
 
     const danhSachModel = [
-      'Province',
-      'District',
-      'Ward',
-      'Street',
-      'Project',
-      'Investor',
-      'ConstructionContractor',
-      'DesignUnit',
-      'Utility',
-      'RegionLink',
-      'MasterLayout',
-      'AddressMap',
-      'Realestate',
-      'Customer',
-      'Employee',
-      'Location',
-      'Subscription',
+      'Province', 'District', 'Ward', 'Street', 'Project', 'Investor',
+      'ConstructionContractor', 'DesignUnit', 'Utility', 'RegionLink',
+      'MasterLayout', 'AddressMap', 'Realestate', 'Customer', 'Employee',
+      'Location', 'Subscription',
+      'User', 'RealestateImage', 'Favorite', 'ContactRequest',
     ];
 
     for (const tenModel of danhSachModel) {
@@ -34,16 +21,14 @@ async function kiemTraToanBo() {
       console.log(tenModel.padEnd(25), soDong);
     }
 
-    // Kiểm tra quan hệ giữa các bảng có khai báo đúng không
-    const tinDang = await db.Realestate.findOne({
-      include: [
-        { model: db.Province, as: 'province' },
-        { model: db.District, as: 'district' },
-      ],
-    });
+    // Kiểm tra cột mới trong realestate
+    const tinDang = await db.Realestate.findOne();
+    console.log('\nKiểm tra cột mới trong realestate:');
+    console.log('status:', tinDang.status);
+    console.log('user_id:', tinDang.user_id);
+    console.log('title_unsigned:', tinDang.title_unsigned);
 
-    console.log('\nKiểm tra quan hệ:');
-    console.log('Tin đăng id', tinDang.id, '->', tinDang.province?._name, '->', tinDang.district?._name);
+    console.log('\n--- Tất cả OK! ---');
   } catch (error) {
     console.error('Lỗi:', error.message);
     process.exit(1);

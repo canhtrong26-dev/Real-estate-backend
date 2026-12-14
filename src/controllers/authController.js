@@ -82,7 +82,7 @@ const dangNhap = async (req, res) => {
 
     // Gửi refresh token qua cookie httpOnly
     res.cookie('refreshToken', refreshToken, {
-      httpOnly: true,
+      httpOnly: true, //js không đọc được
       secure: false, // true khi deploy HTTPS
       sameSite: 'lax',
       maxAge: 7 * 24 * 60 * 60 * 1000, // 7 ngày tính bằng mili giây

@@ -1,9 +1,9 @@
 // Model bảng realestate - thông tin bất động sản đăng bán
-const { DataTypes } = require('sequelize');
-const sequelize = require('../config/database');
+const { DataTypes } = require("sequelize");
+const sequelize = require("../config/database");
 
 const Realestate = sequelize.define(
-  'Realestate',
+  "Realestate",
   {
     id: {
       type: DataTypes.INTEGER,
@@ -167,7 +167,7 @@ const Realestate = sequelize.define(
     },
     photo: {
       type: DataTypes.STRING(2000), // Đường dẫn ảnh và video
-      defaultValue: '',
+      defaultValue: "",
     },
     _lat: {
       type: DataTypes.DOUBLE, // Vĩ độ
@@ -176,9 +176,9 @@ const Realestate = sequelize.define(
       type: DataTypes.DOUBLE, // Kinh độ
     },
     status: {
-      type: DataTypes.ENUM('pending', 'approved', 'rejected', 'deleted'), // Trạng thái: chờ duyệt / đã duyệt / từ chối
+      type: DataTypes.ENUM("pending", "approved", "rejected", "deleted"), // Trạng thái: chờ duyệt / đã duyệt / từ chối
       allowNull: false,
-      defaultValue: 'approved',
+      defaultValue: "pending",
     },
     reject_reason: {
       type: DataTypes.TEXT, // Lý do từ chối tin
@@ -194,9 +194,9 @@ const Realestate = sequelize.define(
     },
   },
   {
-    tableName: 'realestate',
+    tableName: "realestate",
     timestamps: false,
-  }
+  },
 );
 
 module.exports = Realestate;

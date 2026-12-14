@@ -85,4 +85,23 @@ const capNhatTrangThai = async (req, res) => {
   }
 };
 
-module.exports = { guiLienHe, layDanhSachLienHe, capNhatTrangThai };
+
+
+// Xóa yêu cầu liên hệ (admin)
+const xoaLienHe = async (req, res) => {
+  try {
+    const lienHe = await ContactRequest.findByPk(req.params.id);
+    if (!lienHe) {
+      return res.status(404).json({ message: 'Không tìm thấy yêu cầu liên hệ' });
+    }
+
+    await lienHe.destroy();
+    res.json({ message: 'Xóa yêu cầu liên hệ thành công' });
+  } catch (error) {
+    console.error('Lỗi xóa yêu cầu liên hệ:', error.message);
+    res.status(500).json({ message: 'Lỗi server', error: error.message });
+  }
+};
+
+
+module.exports = { guiLienHe, layDanhSachLienHe, capNhatTrangThai, xoaLienHe };

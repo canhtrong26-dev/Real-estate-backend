@@ -40,6 +40,7 @@ const layDanhSach = async (req, res) => {
       search,
       province_id,
       district_id,
+      wards_id,
       project_id,
     } = req.query;
     const offset = (page - 1) * limit;
@@ -54,13 +55,16 @@ const layDanhSach = async (req, res) => {
     }
 
     // lọc theo tỉnh/thành
-    if (province_id) where["Mã tỉnh thành"] = province_id;
+    if (province_id) where.province_id = province_id;
 
     // lọc theo quận/huyện
-    if (district_id) where["Mã quận huyện"] = district_id;
+    if (district_id) where.district_id = district_id;
+
+    // lọc theo xã/phường
+    if (wards_id) where.wards_id = wards_id;
 
     // lọc theo dự án
-    if (project_id) where["Mã dự án"] = project_id;
+    if (project_id) where.project_id = project_id;
 
     const { count, rows } = await Realestate.findAndCountAll({
       where,

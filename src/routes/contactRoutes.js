@@ -1,7 +1,7 @@
 // Routes quản lý yêu cầu liên hệ (TỰ TẠO)
 const express = require('express');
 const router = express.Router();
-const { guiLienHe, layDanhSachLienHe, capNhatTrangThai } = require('../controllers/contactController');
+const { guiLienHe, layDanhSachLienHe, capNhatTrangThai, xoaLienHe } = require('../controllers/contactController');
 const { xacThucToken, phanQuyen } = require('../middlewares/authMiddleware');
 
 /**
@@ -84,5 +84,25 @@ router.get('/', xacThucToken, phanQuyen('employee', 'admin'), layDanhSachLienHe)
  *         description: Cập nhật thành công
  */
 router.patch('/:id', xacThucToken, phanQuyen('employee', 'admin'), capNhatTrangThai);
+
+/**
+ * @swagger
+ * /api/contacts/{id}:
+ *   delete:
+ *     summary: Xóa yêu cầu liên hệ (admin)
+ *     tags: [Liên hệ]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Xóa thành công
+ */
+router.delete('/:id', xacThucToken, phanQuyen('admin'), xoaLienHe);
 
 module.exports = router;

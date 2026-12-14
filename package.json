@@ -5,8 +5,8 @@
   "main": "index.js",
   "scripts": {
     "test": "jest --forceExit --detectOpenHandles",
-    "dev": "nodemon src/app.js",
-    "start": "node src/app.js",
+    "dev": "nodemon server.js",
+    "start": "node server.js",
     "db:setup": "node scripts/taoBangMoi.js"
   },
   "repository": {

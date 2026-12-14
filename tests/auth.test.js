@@ -1,6 +1,6 @@
 // Test API xác thực (TỰ TẠO)
-const request = require("supertest"); // CÓ SẴN (thư viện)
-const app = require("../src/app"); // TỰ TẠO (file app.js của mình)
+const request = require("supertest");  //gửi request giả tới app
+const app = require("../src/app"); //import app Express của mình
 
 // Tạo email ngẫu nhiên để không bị trùng khi test nhiều lần
 const testEmail = `test_${Date.now()}@gmail.com`;
@@ -19,7 +19,7 @@ describe("API Xác thực", () => {
         phone: "0901234567",
       });
 
-    expect(res.statusCode).toBe(201); // mong đợi status 201
+    expect(res.statusCode).toBe(201); // So sánh: status phải = 201. Đúng PASS, sai → FAIL
   });
 
   // test 2: đăng ký trùng email

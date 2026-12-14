@@ -1,0 +1,415 @@
+{
+  "info": {
+    "name": "San giao dich bat dong san - API",
+    "description": "Bo API day du cua du an San giao dich bat dong san (Real estate exchange). Dang nhap truoc o nhom Auth -> Login de tu dong luu token.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:5000/api"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register - Dang ky",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nguoi Dung Moi\",\n  \"email\": \"nguoidungmoi@gmail.com\",\n  \"phone\": \"0901111222\",\n  \"password\": \"123456\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Login - Dang nhap (tu luu token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Tu dong luu accessToken vao bien collection (TU TAO)",
+                  "const res = pm.response.json();",
+                  "const token = res.accessToken || (res.data && res.data.accessToken);",
+                  "if (token) {",
+                  "  pm.collectionVariables.set('token', token);",
+                  "  console.log('Da luu token!');",
+                  "} else {",
+                  "  console.log('Khong tim thay accessToken trong response');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"email_admin_cua_ban\",\n  \"password\": \"mat_khau_cua_ban\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Refresh - Lam moi token",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/refresh",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "refresh"]
+            }
+          }
+        },
+        {
+          "name": "Logout - Dang xuat",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/logout",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "logout"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Realestate - Tin dang",
+      "item": [
+        {
+          "name": "Lay danh sach tin dang",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/realestate?page=1&limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["realestate"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Xem chi tiet tin dang",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/realestate/1",
+              "host": ["{{base_url}}"],
+              "path": ["realestate", "1"]
+            }
+          }
+        },
+        {
+          "name": "Tao tin dang moi",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Ban can ho cao cap quan 1\",\n  \"type\": \"can_ho\",\n  \"request\": \"ban\",\n  \"price\": 2500000000,\n  \"acreage\": 75,\n  \"bedrooms\": 2,\n  \"address\": \"123 Nguyen Hue, Quan 1\",\n  \"description\": \"Can ho full noi that, view dep.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/realestate",
+              "host": ["{{base_url}}"],
+              "path": ["realestate"]
+            }
+          }
+        },
+        {
+          "name": "Sua tin dang",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Ban can ho cao cap quan 1 (da sua)\",\n  \"price\": 2600000000\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/realestate/1",
+              "host": ["{{base_url}}"],
+              "path": ["realestate", "1"]
+            }
+          }
+        },
+        {
+          "name": "Xoa tin dang",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/realestate/1",
+              "host": ["{{base_url}}"],
+              "path": ["realestate", "1"]
+            }
+          }
+        },
+        {
+          "name": "Duyet tin dang (employee/admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"approved\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/realestate/1/approve",
+              "host": ["{{base_url}}"],
+              "path": ["realestate", "1", "approve"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Favorites - Yeu thich",
+      "item": [
+        {
+          "name": "Lay danh sach yeu thich",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/favorites",
+              "host": ["{{base_url}}"],
+              "path": ["favorites"]
+            }
+          }
+        },
+        {
+          "name": "Them vao yeu thich",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"realestate_id\": 1\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/favorites",
+              "host": ["{{base_url}}"],
+              "path": ["favorites"]
+            }
+          }
+        },
+        {
+          "name": "Xoa khoi yeu thich",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/favorites/1",
+              "host": ["{{base_url}}"],
+              "path": ["favorites", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Contacts - Lien he",
+      "item": [
+        {
+          "name": "Gui yeu cau lien he (khong can token)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"realestate_id\": 1,\n  \"name\": \"Khach Hang Test\",\n  \"phone\": \"0909090909\",\n  \"email\": \"khach@gmail.com\",\n  \"message\": \"Toi muon xem nha cuoi tuan nay.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/contacts",
+              "host": ["{{base_url}}"],
+              "path": ["contacts"]
+            }
+          }
+        },
+        {
+          "name": "Lay danh sach lien he (employee/admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/contacts?status=pending",
+              "host": ["{{base_url}}"],
+              "path": ["contacts"],
+              "query": [
+                { "key": "status", "value": "pending" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cap nhat trang thai lien he (employee/admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"contacted\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/contacts/1",
+              "host": ["{{base_url}}"],
+              "path": ["contacts", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Images - Anh",
+      "item": [
+        {
+          "name": "Upload anh (form-data)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "images",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "realestate_id",
+                  "value": "1",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/images",
+              "host": ["{{base_url}}"],
+              "path": ["images"]
+            }
+          }
+        },
+        {
+          "name": "Xoa anh",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/images/1",
+              "host": ["{{base_url}}"],
+              "path": ["images", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users - Nguoi dung (admin)",
+      "item": [
+        {
+          "name": "Lay danh sach user",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/users",
+              "host": ["{{base_url}}"],
+              "path": ["users"]
+            }
+          }
+        },
+        {
+          "name": "Xem chi tiet user",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/users/1",
+              "host": ["{{base_url}}"],
+              "path": ["users", "1"]
+            }
+          }
+        },
+        {
+          "name": "Cap nhat user",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ten Moi\",\n  \"role\": \"customer\",\n  \"is_active\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/users/1",
+              "host": ["{{base_url}}"],
+              "path": ["users", "1"]
+            }
+          }
+        },
+        {
+          "name": "Xoa user",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/users/3",
+              "host": ["{{base_url}}"],
+              "path": ["users", "3"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

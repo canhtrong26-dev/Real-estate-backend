@@ -24,7 +24,7 @@ const favoriteRoutes = require('./routes/favoriteRoutes');
 const contactRoutes = require('./routes/contactRoutes');
 const imageRoutes = require('./routes/imageRoutes');
 const userRoutes = require('./routes/userRoutes');
-
+const addressRoutes = require('./routes/addressRoutes'); // route địa chỉ
 
 // --- Routes ---
 app.use('/api/auth', authRoutes);
@@ -33,7 +33,7 @@ app.use('/api/favorites', favoriteRoutes);
 app.use('/api/contacts', contactRoutes);
 app.use('/api/images', imageRoutes);
 app.use('/api/users', userRoutes);
-
+app.use('/api/address', addressRoutes); // Gắn route địa chỉ với tiền tố /api/address
 
 
 module.exports = app; 

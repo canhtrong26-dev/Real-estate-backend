@@ -25,6 +25,7 @@ const contactRoutes = require('./routes/contactRoutes');
 const imageRoutes = require('./routes/imageRoutes');
 const userRoutes = require('./routes/userRoutes');
 const addressRoutes = require('./routes/addressRoutes'); // route địa chỉ
+const projectRoutes = require('./routes/projectRoutes'); // TỰ TẠO - route dự án
 
 // --- Routes ---
 app.use('/api/auth', authRoutes);
@@ -34,6 +35,6 @@ app.use('/api/contacts', contactRoutes);
 app.use('/api/images', imageRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/address', addressRoutes); // Gắn route địa chỉ với tiền tố /api/address
-
+app.use('/api/projects', projectRoutes); // Gắn route dự án với tiền tố /api/projects
 
 module.exports = app; 

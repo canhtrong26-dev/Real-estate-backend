@@ -42,6 +42,11 @@ const layDanhSach = async (req, res) => {
       district_id,
       wards_id,
       project_id,
+      type,
+      request,
+      price_min,
+      price_max,
+      sort,
     } = req.query;
     const offset = (page - 1) * limit;
 
@@ -66,12 +71,31 @@ const layDanhSach = async (req, res) => {
     // lọc theo dự án
     if (project_id) where.project_id = project_id;
 
-    const { count, rows } = await Realestate.findAndCountAll({
-      where,
-      limit: parseInt(limit),
-      offset: parseInt(offset),
-      order: [["date_create", "DESC"]],
-      include: [
+    // lọc theo loại bất động sản (0 đất, 1 nhà ở, 2 căn hộ, 3 văn phòng, 5 phòng trọ)
+    if (type) where.type = type;
+
+    // lọc theo nhu cầu (0 cần bán, 2 cần mua, 3 cho thuê, 4 cần thuê)
+    if (request) where.request = request;
+
+    // lọc theo khoảng giá
+    if (price_min || price_max) {
+      where.price = {};
+      if (price_min) where.price[Op.gte] = price_min; // lớn hơn hoặc bằng giá tối thiểu
+      if (price_max) where.price[Op.lte] = price_max; // nhỏ hơn hoặc bằng giá tối đa
+    }
+
+    // Xác định cách sắp xếp 
+    let thuTu = [["date_create", "DESC"]]; // mặc định: mới nhất trước
+    if (sort === "price_asc") thuTu = [["price", "ASC"]]; // giá tăng dần
+    if (sort === "price_desc") thuTu = [["price", "DESC"]]; // giá giảm dần
+    if (sort === "acreage_desc") thuTu = [["acreage", "DESC"]]; // diện tích lớn trước
+
+    const { count, rows } = await Realestate.findAndCountAll({//đếm tổng(count) + lấy danh sách(rows) theo điều kiện lọc, phân trang, sắp xếp
+      where,  // điều kiện lọc
+      limit: parseInt(limit), // số lượng tin mỗi trang
+      offset: parseInt(offset), // vị trí bắt đầu lấy tin
+      order: thuTu, // cách sắp xếp
+      include: [ // lấy thông tin user, hình ảnh, tỉnh, huyện
         {
           model: User,
           as: "user",

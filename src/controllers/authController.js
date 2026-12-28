@@ -1,17 +1,25 @@
 // Controller xử lý đăng ký và đăng nhập (TỰ TẠO)
-const bcrypt = require('bcrypt'); // CÓ SẴN - mã hoá mật khẩu
-const jwt = require('jsonwebtoken'); // CÓ SẴN - tạo token đăng nhập
-const { User } = require('../models'); // TỰ TẠO - model User
+const bcrypt = require("bcrypt"); // CÓ SẴN - mã hoá mật khẩu
+const jwt = require("jsonwebtoken"); // CÓ SẴN - tạo token đăng nhập
+const { User } = require("../models"); // TỰ TẠO - model User
+const { dangKySchema, dangNhapSchema } = require("../validators/authValidator"); //luật kiểm tra đăng ký
 
 //đăng kí
 const dangKy = async (req, res) => {
   try {
-    const { name, email, phone, password } = req.body;
+    // Kiểm tra dữ liệu theo luật, sai thì dừng luôn
+    const kq = dangKySchema.safeParse(req.body);
+    if (!kq.success) {
+      // có lỗi thì trả 400
+      return res.status(400).json({ message: kq.error.issues[0].message }); //Lấy câu báo lỗi đầu tiên
+    }
+
+    const { name, email, phone, password } = kq.data;
 
     // Kiểm tra email đã tồn tại chưa
     const daTonTai = await User.findOne({ where: { email } });
     if (daTonTai) {
-      return res.status(400).json({ message: 'Email đã được sử dụng' });
+      return res.status(400).json({ message: "Email đã được sử dụng" });
     }
 
     // Mã hoá mật khẩu
@@ -23,11 +31,11 @@ const dangKy = async (req, res) => {
       email,
       phone,
       password: matKhauHash,
-      role: 'customer',
+      role: "customer",
     });
 
     res.status(201).json({
-      message: 'Đăng ký thành công',
+      message: "Đăng ký thành công",
       user: {
         id: userMoi.id,
         name: userMoi.name,
@@ -36,60 +44,66 @@ const dangKy = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('Lỗi đăng ký:', error.message);
-    res.status(500).json({ message: 'Lỗi server' });
+    console.error("Lỗi đăng ký:", error.message);
+    res.status(500).json({ message: "Lỗi server" });
   }
 };
 
-// --- ĐĂNG NHẬP ---
+//ĐĂNG NHẬP
 const dangNhap = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    // Kiểm tra dữ liệu theo luật, sai thì dừng luôn
+    const kq = dangNhapSchema.safeParse(req.body);
+    if (!kq.success) {
+      return res.status(400).json({ message: kq.error.issues[0].message });//Lấy câu báo lỗi đầu tiên
+    }
+
+    const { email, password } = kq.data; 
 
     // Tìm user theo email
     const user = await User.findOne({ where: { email } });
     if (!user) {
-      return res.status(401).json({ message: 'Email hoặc mật khẩu sai' });
+      return res.status(401).json({ message: "Email hoặc mật khẩu sai" });
     }
 
     // Kiểm tra tài khoản bị khoá
     if (!user.is_active) {
-      return res.status(403).json({ message: 'Tài khoản đã bị khoá' });
+      return res.status(403).json({ message: "Tài khoản đã bị khoá" });
     }
 
     // So sánh mật khẩu
     const khopMatKhau = await bcrypt.compare(password, user.password);
     if (!khopMatKhau) {
-      return res.status(401).json({ message: 'Email hoặc mật khẩu sai' });
+      return res.status(401).json({ message: "Email hoặc mật khẩu sai" });
     }
 
     // Tạo access token
     const accessToken = jwt.sign(
       { id: user.id, role: user.role },
       process.env.JWT_SECRET,
-      { expiresIn: process.env.JWT_EXPIRES_IN }
+      { expiresIn: process.env.JWT_EXPIRES_IN },
     );
 
     // Tạo refresh token
     const refreshToken = jwt.sign(
       { id: user.id },
       process.env.JWT_REFRESH_SECRET,
-      { expiresIn: process.env.JWT_REFRESH_EXPIRES_IN }
+      { expiresIn: process.env.JWT_REFRESH_EXPIRES_IN },
     );
 
     // Lưu refresh token vào DB
     await user.update({ refresh_token: refreshToken });
 
     // Gửi refresh token qua cookie httpOnly
-    res.cookie('refreshToken', refreshToken, {
+    res.cookie("refreshToken", refreshToken, {
       httpOnly: true, //js không đọc được
       secure: false, // true khi deploy HTTPS
-      sameSite: 'lax',
+      sameSite: "lax",
       maxAge: 7 * 24 * 60 * 60 * 1000, // 7 ngày tính bằng mili giây
     });
 
     res.json({
-      message: 'Đăng nhập thành công',
+      message: "Đăng nhập thành công",
       accessToken,
       user: {
         id: user.id,
@@ -100,8 +114,8 @@ const dangNhap = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('Lỗi đăng nhập:', error.message);
-    res.status(500).json({ message: 'Lỗi server' });
+    console.error("Lỗi đăng nhập:", error.message);
+    res.status(500).json({ message: "Lỗi server" });
   }
 };
 
@@ -111,7 +125,7 @@ const lamMoiToken = async (req, res) => {
     const token = req.cookies.refreshToken; // CÓ SẴN - lấy cookie từ request
 
     if (!token) {
-      return res.status(401).json({ message: 'Không tìm thấy refresh token' });
+      return res.status(401).json({ message: "Không tìm thấy refresh token" });
     }
 
     // Xác thực refresh token
@@ -119,35 +133,34 @@ const lamMoiToken = async (req, res) => {
 
     const user = await User.findByPk(decoded.id);
     if (!user || !user.is_active || user.refresh_token !== token) {
-      return res.status(403).json({ message: 'Token không hợp lệ' });
+      return res.status(403).json({ message: "Token không hợp lệ" });
     }
 
     // Tạo access token mới
     const accessToken = jwt.sign(
       { id: user.id, role: user.role },
       process.env.JWT_SECRET,
-      { expiresIn: process.env.JWT_EXPIRES_IN }
+      { expiresIn: process.env.JWT_EXPIRES_IN },
     );
 
     res.json({ accessToken });
   } catch (error) {
-    return res.status(401).json({ message: 'Refresh token không hợp lệ hoặc hết hạn' });
+    return res
+      .status(401)
+      .json({ message: "Refresh token không hợp lệ hoặc hết hạn" });
   }
 };
 
 const dangXuat = async (req, res) => {
   try {
     // Xoá refresh token trong DB
-    await User.update(
-      { refresh_token: null },
-      { where: { id: req.user.id } }
-    );
+    await User.update({ refresh_token: null }, { where: { id: req.user.id } });
 
-    res.clearCookie('refreshToken');
-    res.json({ message: 'Đăng xuất thành công' });
+    res.clearCookie("refreshToken");
+    res.json({ message: "Đăng xuất thành công" });
   } catch (error) {
-    console.error('Lỗi đăng xuất:', error.message);
-    res.status(500).json({ message: 'Lỗi server' });
+    console.error("Lỗi đăng xuất:", error.message);
+    res.status(500).json({ message: "Lỗi server" });
   }
 };
 module.exports = { dangKy, dangNhap, lamMoiToken, dangXuat };

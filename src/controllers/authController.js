@@ -25,6 +25,9 @@ const dangKy = async (req, res) => {
     // Mã hoá mật khẩu
     const matKhauHash = await bcrypt.hash(password, 10);
 
+
+    
+
     // Tạo tài khoản mới
     const userMoi = await User.create({
       name,
@@ -55,10 +58,10 @@ const dangNhap = async (req, res) => {
     // Kiểm tra dữ liệu theo luật, sai thì dừng luôn
     const kq = dangNhapSchema.safeParse(req.body);
     if (!kq.success) {
-      return res.status(400).json({ message: kq.error.issues[0].message });//Lấy câu báo lỗi đầu tiên
+      return res.status(400).json({ message: kq.error.issues[0].message }); //Lấy câu báo lỗi đầu tiên
     }
 
-    const { email, password } = kq.data; 
+    const { email, password } = kq.data;
 
     // Tìm user theo email
     const user = await User.findOne({ where: { email } });
@@ -119,10 +122,10 @@ const dangNhap = async (req, res) => {
   }
 };
 
-// --- LÀM MỚI TOKEN ---
+// LÀM MỚI TOKEN
 const lamMoiToken = async (req, res) => {
   try {
-    const token = req.cookies.refreshToken; // CÓ SẴN - lấy cookie từ request
+    const token = req.cookies.refreshToken; //lấy cookie từ request
 
     if (!token) {
       return res.status(401).json({ message: "Không tìm thấy refresh token" });
@@ -142,6 +145,23 @@ const lamMoiToken = async (req, res) => {
       process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRES_IN },
     );
+    // Tạo refresh token mới (xoay vòng), token cũ hết hiệu lực
+    const refreshTokenMoi = jwt.sign(
+      { id: user.id },
+      process.env.JWT_REFRESH_SECRET,
+      { expiresIn: process.env.JWT_REFRESH_EXPIRES_IN },
+    );
+
+    //lưu vào DB
+    await user.update({ refresh_token: refreshTokenMoi });
+
+    // Lưu vào cookie httpOnly
+    res.cookie("refreshToken", refreshTokenMoi, {
+      httpOnly: true,
+      secure: false, // true khi deploy HTTPS
+      sameSite: "lax",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
 
     res.json({ accessToken });
   } catch (error) {

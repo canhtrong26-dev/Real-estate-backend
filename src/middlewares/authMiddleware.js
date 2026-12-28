@@ -19,14 +19,18 @@ const xacThucToken = async (req, res, next) => {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     req.user = decoded; // Gắn thông tin user vào request để controller dùng
 
-
     // Kiểm tra tài khoản có bị khoá không
     const user = await User.findByPk(decoded.id, {
-      attributes: ["id", "is_active"], // Chỉ lấy 2 cột cần thiết cho nhanh
+      attributes: ["id", "is_active", "refresh_token"], // lấy thêm refresh_token để biết đã đăng xuất chưa
     });
 
     if (!user || user.is_active === 0) {
       return res.status(403).json({ message: "Tài khoản đã bị khoá" });
+    }
+
+    // Đã đăng xuất (refresh_token bị xóa) thì access token cũ cũng hết hiệu lực
+    if (!user.refresh_token) {
+      return res.status(401).json({ message: "Phiên đăng nhập đã kết thúc" });
     }
     next(); //cho đi tiếp vào controller
 
